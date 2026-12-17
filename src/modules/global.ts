@@ -58,7 +58,7 @@ export class GlobalModule extends BaseModule {
           if (translatedMessage.text === sourceMessage) return;
           const element = createTranslatedMessage(translatedMessage, messageId);
           if (!element) return;
-          div.appendChild(element);
+          appendTranslatedMessage(div, element);
         }).catch((error) => {
           console.warn('[CATS] incoming translate failed', error);
         });
@@ -114,12 +114,26 @@ function createPopupButton(sourceMessage: string, messageId: string, messageElem
         const element = createTranslatedMessage(data, messageId);
 
         if (!element) return;
-        messageElement.appendChild(element);
+        appendTranslatedMessage(messageElement, element);
       }).catch((error) => {
         console.warn('[CATS] incoming translate failed', error);
       });
     }
   });
+}
+
+function appendTranslatedMessage(messageElement: HTMLElement, element: HTMLElement) {
+  messageElement.appendChild(element);
+
+  const chatLog = element.closest('#TextAreaChatLog');
+  if (!(chatLog instanceof HTMLElement)) return;
+
+  const logRect = chatLog.getBoundingClientRect();
+  const rect = element.getBoundingClientRect();
+  const hiddenBelow = rect.bottom > logRect.bottom + 1 && rect.top <= logRect.bottom + 1;
+  if (!hiddenBelow) return;
+
+  chatLog.scrollBy(0, rect.height);
 }
 
 function createTranslatedMessage(translatedMessage: TranslatedMessage, messageId: string) {
