@@ -78,15 +78,5 @@ export class GlobalSubscreen extends BaseSubscreen {
       },
     });
     layout.appendToSettingsDiv(prettifyOnTranslateCheckbox);
-
-    // const outcomingAutoTranslateCheckbox = advElement.createCheckbox({
-    //   id: 'cats-outgoing-auto-translate',
-    //   label: getText('global.outcomingAutoTranslate'),
-    //   setElementValue: () => this.settings.outcomingAutoTranslate,
-    //   setSettingValue: (val) => {
-    //     this.settings.outcomingAutoTranslate = val;
-    //   },
-    // });
-    // layout.appendToSettingsDiv(outcomingAutoTranslateCheckbox);
   }
 }

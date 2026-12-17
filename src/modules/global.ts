@@ -4,7 +4,6 @@ import { TranslatedMessage, TranslatorModule } from './translator';
 import { GlobalSubscreen } from '../screens/global';
 import { googleSourceLanguages } from '../utilities/languages';
 import { catsify } from '../utilities/pretty';
-// import { syncComposeBar } from './compose';
 
 export class GlobalModule extends BaseModule {
 
@@ -25,7 +24,6 @@ export class GlobalModule extends BaseModule {
       modEnabled: false,
       doShowNewVersionMessage: false,
       incomingAutoTranslate: false,
-      // outcomingAutoTranslate: false,
       showTranslateButton: true,
       showComposeBar: false,
       prettifyOnTranslate: true,
@@ -66,22 +64,6 @@ export class GlobalModule extends BaseModule {
 
       return div;
     });
-
-    // sdk.hookFunction('ServerSend', HookPriority.Observe, (args, next) => {
-    //   if (args[0] !== 'ChatRoomChat') return next(args);
-    //   const data: ServerChatRoomMessage = args[1];
-    //   const messageType = data.Type;
-    //   if (!['Emote', 'Chat', 'Whisper'].includes(messageType)) return next(args);
-    //   if (!this.settings.outcomingAutoTranslate) return next(args);
-
-    //   TranslatorModule.translate(data.Content).then((translatedMessage) => {
-    //     if (!translatedMessage) return;
-    //     if (translatedMessage.text === data.Content) return;
-    //     data.Content += `\n\n[${translatedMessage.text}]`;
-
-    //     return next(args);
-    //   });
-    // });
   }
 }
 

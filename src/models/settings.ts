@@ -9,7 +9,6 @@ export interface SettingsModel {
 export interface GlobalSettingsModel extends BaseSettingsModel {
   modEnabled: boolean;
   incomingAutoTranslate: boolean;
-  // outcomingAutoTranslate: boolean;
   showTranslateButton: boolean;
   showComposeBar: boolean;
   prettifyOnTranslate: boolean;
