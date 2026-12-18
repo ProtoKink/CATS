@@ -12,6 +12,7 @@ export interface GlobalSettingsModel extends BaseSettingsModel {
   showTranslateButton: boolean;
   showComposeBar: boolean;
   prettifyOnTranslate: boolean;
+  showNameInTranslatedMessage: boolean;
   doShowNewVersionMessage: boolean;
 }
 

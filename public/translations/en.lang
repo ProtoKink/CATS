@@ -11,6 +11,7 @@ global.outcomingAutoTranslate = Auto translate outcoming messages
 global.showTranslateButton = Show translate button on messages
 global.showComposeBar = Show compose bar above chat input
 global.prettifyOnTranslate = Prettify translated messages
+global.showNameInTranslatedMessage = Show name in translated messages
 
 translator.title = - Translator Settings -
 translator.incomingLanguagesLabel = Languages for incoming messages

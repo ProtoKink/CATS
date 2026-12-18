@@ -1,7 +1,7 @@
 import { SubscreenOptions } from 'bc-deeplib/base/base_subscreen';
 import { advElement, BaseSubscreen, getText, layout } from 'bc-deeplib/deeplib';
 import { GlobalSettingsModel } from '../models/settings';
-import { syncEmojiBackgroundVisibility, syncTranslateButtonVisibility } from '../modules/global';
+import { syncEmojiBackgroundVisibility, syncNameInTranslatedMessageVisibility, syncTranslateButtonVisibility } from '../modules/global';
 
 export class GlobalSubscreen extends BaseSubscreen {
 
@@ -78,5 +78,16 @@ export class GlobalSubscreen extends BaseSubscreen {
       },
     });
     layout.appendToSettingsDiv(prettifyOnTranslateCheckbox);
+
+    const showNameInTranslatedMessageCheckbox = advElement.createCheckbox({
+      id: 'cats-show-name-in-translated-message',
+      label: getText('global.showNameInTranslatedMessage'),
+      setElementValue: () => this.settings.showNameInTranslatedMessage,
+      setSettingValue: (val) => {
+        this.settings.showNameInTranslatedMessage = val;
+        syncNameInTranslatedMessageVisibility(val);
+      },
+    });
+    layout.appendToSettingsDiv(showNameInTranslatedMessageCheckbox);
   }
 }

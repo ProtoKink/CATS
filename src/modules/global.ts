@@ -27,6 +27,7 @@ export class GlobalModule extends BaseModule {
       showTranslateButton: true,
       showComposeBar: false,
       prettifyOnTranslate: true,
+      showNameInTranslatedMessage: false,
       translationEngine: 'google',
     };
   }
@@ -34,6 +35,7 @@ export class GlobalModule extends BaseModule {
   load() {
     syncEmojiBackgroundVisibility(this.settings.prettifyOnTranslate);
     syncTranslateButtonVisibility(this.settings.showTranslateButton);
+    syncNameInTranslatedMessageVisibility(this.settings.showNameInTranslatedMessage);
 
     sdk.hookFunction('ChatRoomMessageDisplay', 0, (args, next) => {
       const div = next(args);
@@ -54,7 +56,7 @@ export class GlobalModule extends BaseModule {
         TranslatorModule.translate(sourceMessage).then((translatedMessage) => {
           if (!translatedMessage) return;
           if (translatedMessage.text === sourceMessage) return;
-          const element = createTranslatedMessage(translatedMessage, messageId);
+          const element = createTranslatedMessage(div, translatedMessage, messageId);
           if (!element) return;
           appendTranslatedMessage(div, element);
         }).catch((error) => {
@@ -75,6 +77,10 @@ export function syncTranslateButtonVisibility(visible: boolean) {
   document.body.classList.toggle('cats-show-translate-button', visible);
 }
 
+export function syncNameInTranslatedMessageVisibility(visible: boolean) {
+  document.body.classList.toggle('cats-show-name-in-translated-message', visible);
+}
+
 function createPopupButton(sourceMessage: string, messageId: string, messageElement: HTMLDivElement) {
   return advElement.createButton({
     id: `cats-translation-button-${messageId}`,
@@ -93,7 +99,7 @@ function createPopupButton(sourceMessage: string, messageId: string, messageElem
       TranslatorModule.translate(sourceMessage).then((data) => {
         if (!data) return;
         if (data.text === sourceMessage) return;
-        const element = createTranslatedMessage(data, messageId);
+        const element = createTranslatedMessage(messageElement, data, messageId);
 
         if (!element) return;
         appendTranslatedMessage(messageElement, element);
@@ -118,8 +124,11 @@ function appendTranslatedMessage(messageElement: HTMLElement, element: HTMLEleme
   chatLog.scrollBy(0, rect.height);
 }
 
-function createTranslatedMessage(translatedMessage: TranslatedMessage, messageId: string) {
+function createTranslatedMessage(messageElement: HTMLElement, translatedMessage: TranslatedMessage, messageId: string) {
   if (ElementWrap(`cats-translated-message-${messageId}`)) return;
+  const nameElement = messageElement.querySelector('.ChatMessageName')?.cloneNode(true) as HTMLElement;
+  nameElement?.setAttribute('id', `cats-translated-message-name-${messageId}`);
+	
   const element = ElementCreate({
     tag: 'div',
     classList: ['ChatMessage', 'deeplib-message', 'translated-message'],
@@ -129,6 +138,14 @@ function createTranslatedMessage(translatedMessage: TranslatedMessage, messageId
       'data-sender': Player.MemberNumber?.toString(),
     },
     children: [
+      nameElement,
+      {
+        tag: 'span',
+        classList: ['cats-translated-message-name-separator'],
+        children: [
+          ': '
+        ]
+      },
       {
         tag: 'img',
         attributes: {
