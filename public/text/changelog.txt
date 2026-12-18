@@ -1,3 +1,9 @@
+1.2.0
+- Add show name in translated messages (check settings)
+- Fix chat theme for translated messages
+- Fix autoscrolling when translating message
+
+
 1.1.0
 - Add compose bar (check settings) by chufeng (https://github.com/chufeng)
 - Add changelog

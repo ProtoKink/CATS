@@ -210,7 +210,7 @@
         t.menu.append(s);
       }
       if (this.options.doShowTitle) {
-        let i = u.createLabel({ id: "deeplib-subscreen-title", label: g(`${this.options.name}.title`, { $ModVersion: "1.1.0" }) });
+        let i = u.createLabel({ id: "deeplib-subscreen-title", label: g(`${this.options.name}.title`, { $ModVersion: "1.2.0" }) });
         b.appendToSubscreen(i);
       }
       if (this.options.doShowExitButton) {
@@ -758,7 +758,7 @@
   var G;
   var m;
   async function kt(t8) {
-    G = new Y({ name: define_MOD_INFO_default.name, fullName: define_MOD_INFO_default.fullName, version: "1.1.0", repository: define_MOD_INFO_default.repository }), se(), p = new Q(define_MOD_INFO_default.name), m = ue.default.get(define_MOD_INFO_default.name), H.injectInline("deeplib-style-6.0.0", re), m.debug("Init wait"), (!CurrentScreen || CurrentScreen === "Login") && t8.beforeLogin?.(), await ServerIsLoggedInAsync(), await ke(t8);
+    G = new Y({ name: define_MOD_INFO_default.name, fullName: define_MOD_INFO_default.fullName, version: "1.2.0", repository: define_MOD_INFO_default.repository }), se(), p = new Q(define_MOD_INFO_default.name), m = ue.default.get(define_MOD_INFO_default.name), H.injectInline("deeplib-style-6.0.0", re), m.debug("Init wait"), (!CurrentScreen || CurrentScreen === "Login") && t8.beforeLogin?.(), await ServerIsLoggedInAsync(), await ke(t8);
   }
   __name(kt, "kt");
   r(kt, "initMod");
@@ -777,7 +777,7 @@
       Ze();
       return;
     }
-    await t8.initFunction?.(), t8.mainMenuOptions && B("GUI") && A.setOptions({ ...t8.mainMenuOptions, repoLink: define_MOD_INFO_default.repository }), window[define_MOD_INFO_default.name + "Loaded"] = true, m.log(`Loaded! Version: ${"1.1.0"}`);
+    await t8.initFunction?.(), t8.mainMenuOptions && B("GUI") && A.setOptions({ ...t8.mainMenuOptions, repoLink: define_MOD_INFO_default.repository }), window[define_MOD_INFO_default.name + "Loaded"] = true, m.log(`Loaded! Version: ${"1.2.0"}`);
   }
   __name(ke, "ke");
   r(ke, "init");
@@ -889,7 +889,7 @@
       super(), e ??= {}, t3.newVersionMessage = e.newVersionMessage, t3.showNewVersionMessage = e.showNewVersionMessage, e.migrators && (t3.migrators = e.migrators, t3.migrators.sort((n, i) => n.migrationVersion.localeCompare(i.migrationVersion, void 0, { numeric: true }))), t3.beforeEach = e.beforeEach, t3.afterEach = e.afterEach, t3.beforeAll = e.beforeAll, t3.afterAll = e.afterAll;
     }
     load() {
-      t3.version = "1.1.0", t3.checkVersionUpdate(), CommonUnwrapThunk(t3.showNewVersionMessage) && t3.isItNewVersion && t3.sendNewVersionMessage();
+      t3.version = "1.2.0", t3.checkVersionUpdate(), CommonUnwrapThunk(t3.showNewVersionMessage) && t3.isItNewVersion && t3.sendNewVersionMessage();
     }
     static checkVersionUpdate() {
       let e = t3.loadVersion(), n = t3.version;
@@ -1671,7 +1671,7 @@
     load() {
       if (this.extensionStorage) {
         let e = t7.dataDecompress(this.extensionStorage || "");
-        e === null || !Object.hasOwn(e, "Version") ? this.playerStorage = { Version: "1.1.0" } : this.playerStorage = e;
+        e === null || !Object.hasOwn(e, "Version") ? this.playerStorage = { Version: "1.2.0" } : this.playerStorage = e;
       } else this.playerStorage = {};
     }
     save() {
@@ -2411,6 +2411,16 @@ ${res.status} ${res.statusText}`
         }, "setSettingValue")
       });
       b.appendToSettingsDiv(prettifyOnTranslateCheckbox);
+      const showNameInTranslatedMessageCheckbox = u.createCheckbox({
+        id: "cats-show-name-in-translated-message",
+        label: g("global.showNameInTranslatedMessage"),
+        setElementValue: /* @__PURE__ */ __name(() => this.settings.showNameInTranslatedMessage, "setElementValue"),
+        setSettingValue: /* @__PURE__ */ __name((val) => {
+          this.settings.showNameInTranslatedMessage = val;
+          syncNameInTranslatedMessageVisibility(val);
+        }, "setSettingValue")
+      });
+      b.appendToSettingsDiv(showNameInTranslatedMessageCheckbox);
     }
   };
 
@@ -2512,16 +2522,17 @@ ${res.status} ${res.statusText}`
         modEnabled: false,
         doShowNewVersionMessage: false,
         incomingAutoTranslate: false,
-        // outcomingAutoTranslate: false,
         showTranslateButton: true,
         showComposeBar: false,
         prettifyOnTranslate: true,
+        showNameInTranslatedMessage: false,
         translationEngine: "google"
       };
     }
     load() {
       syncEmojiBackgroundVisibility(this.settings.prettifyOnTranslate);
       syncTranslateButtonVisibility(this.settings.showTranslateButton);
+      syncNameInTranslatedMessageVisibility(this.settings.showNameInTranslatedMessage);
       G.hookFunction("ChatRoomMessageDisplay", 0, (args, next) => {
         const div = next(args);
         if (!this.settings.modEnabled) return div;
@@ -2537,9 +2548,9 @@ ${res.status} ${res.statusText}`
           TranslatorModule.translate(sourceMessage).then((translatedMessage) => {
             if (!translatedMessage) return;
             if (translatedMessage.text === sourceMessage) return;
-            const element = createTranslatedMessage(translatedMessage, messageId);
+            const element = createTranslatedMessage(div, translatedMessage, messageId);
             if (!element) return;
-            div.appendChild(element);
+            appendTranslatedMessage(div, element);
           }).catch((error) => {
             console.warn("[CATS] incoming translate failed", error);
           });
@@ -2557,6 +2568,10 @@ ${res.status} ${res.statusText}`
     document.body.classList.toggle("cats-show-translate-button", visible);
   }
   __name(syncTranslateButtonVisibility, "syncTranslateButtonVisibility");
+  function syncNameInTranslatedMessageVisibility(visible) {
+    document.body.classList.toggle("cats-show-name-in-translated-message", visible);
+  }
+  __name(syncNameInTranslatedMessageVisibility, "syncNameInTranslatedMessageVisibility");
   function createPopupButton(sourceMessage, messageId, messageElement) {
     return u.createButton({
       id: `cats-translation-button-${messageId}`,
@@ -2575,9 +2590,9 @@ ${res.status} ${res.statusText}`
         TranslatorModule.translate(sourceMessage).then((data) => {
           if (!data) return;
           if (data.text === sourceMessage) return;
-          const element = createTranslatedMessage(data, messageId);
+          const element = createTranslatedMessage(messageElement, data, messageId);
           if (!element) return;
-          messageElement.appendChild(element);
+          appendTranslatedMessage(messageElement, element);
         }).catch((error) => {
           console.warn("[CATS] incoming translate failed", error);
         });
@@ -2585,8 +2600,21 @@ ${res.status} ${res.statusText}`
     });
   }
   __name(createPopupButton, "createPopupButton");
-  function createTranslatedMessage(translatedMessage, messageId) {
+  function appendTranslatedMessage(messageElement, element) {
+    messageElement.appendChild(element);
+    const chatLog = element.closest("#TextAreaChatLog");
+    if (!(chatLog instanceof HTMLElement)) return;
+    const logRect = chatLog.getBoundingClientRect();
+    const rect = element.getBoundingClientRect();
+    const hiddenBelow = rect.bottom > logRect.bottom + 1 && rect.top <= logRect.bottom + 1;
+    if (!hiddenBelow) return;
+    chatLog.scrollBy(0, rect.height);
+  }
+  __name(appendTranslatedMessage, "appendTranslatedMessage");
+  function createTranslatedMessage(messageElement, translatedMessage, messageId) {
     if (ElementWrap(`cats-translated-message-${messageId}`)) return;
+    const nameElement = messageElement.querySelector(".ChatMessageName")?.cloneNode(true);
+    nameElement?.setAttribute("id", `cats-translated-message-name-${messageId}`);
     const element = ElementCreate({
       tag: "div",
       classList: ["ChatMessage", "deeplib-message", "translated-message"],
@@ -2596,6 +2624,14 @@ ${res.status} ${res.statusText}`
         "data-sender": Player.MemberNumber?.toString()
       },
       children: [
+        nameElement,
+        {
+          tag: "span",
+          classList: ["cats-translated-message-name-separator"],
+          children: [
+            ": "
+          ]
+        },
         {
           tag: "img",
           attributes: {
