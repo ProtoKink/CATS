@@ -2730,6 +2730,7 @@ ${res.status} ${res.statusText}`
         const ret = next(args);
         const globalSettings = B("GlobalModule").settings;
         const enabled = globalSettings.modEnabled && globalSettings.showComposeBar === true;
+        if (!enabled) return ret;
         const chatRoomButtons = ElementWrap("chat-room-buttons");
         const chatInput = ElementWrap("InputChat");
         const chatRoomDiv = ElementWrap("chat-room-div");
