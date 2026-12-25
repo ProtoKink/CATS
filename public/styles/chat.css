@@ -33,6 +33,11 @@ body:not(.cats-show-translate-button) .cats-translation-button {
   pointer-events: none;
 }
 
+#TextAreaChatLog[data-colortheme^="dark"] div.ChatMessage.deeplib-message.translated-message,
+#TextAreaChatLog[data-colortheme^="dark"] div.ChatMessage.deeplib-message.translated-message a {
+  color: #eee;
+}
+
 body:not(.cats-show-name-in-translated-message) .translated-message .ChatMessageName,
 body:not(.cats-show-name-in-translated-message) .translated-message .cats-translated-message-name-separator {
   display: none;
