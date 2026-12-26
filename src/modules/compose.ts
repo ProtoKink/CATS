@@ -38,28 +38,33 @@ export class ComposeModule extends BaseModule {
       const ret = next(args);
 
       const globalSettings = getModule('GlobalModule').settings;
-      const enabled = globalSettings.modEnabled && globalSettings.showComposeBar === true;
 			
-      if (!enabled) return ret;
-
+      const enabled = globalSettings.showComposeBar === true;
+			
       const chatRoomButtons = ElementWrap('chat-room-buttons');
       const chatInput = ElementWrap('InputChat');
       const chatRoomDiv = ElementWrap('chat-room-div');
       const chatRoomBottom = ElementWrap('chat-room-bot');
-
+      const collapseButton = ElementWrap('chat-room-buttons-collapse');
+			
       ComposeModule.syncComposeSelects();
+      const existingBar = ElementWrap(ids.bar);
+      const existingToggle = ElementWrap(ids.toggleButton);
+			
+      if (!globalSettings.modEnabled && !existingBar && !existingToggle) return ret;
+      if (!chatRoomButtons || !chatInput || !chatRoomDiv || !chatRoomBottom || !collapseButton) return ret;
 
-      if (!chatRoomButtons || !chatInput || !chatRoomDiv || !chatRoomBottom) return ret;
+      if (existingBar && !(globalSettings.modEnabled && enabled)) {
+        existingBar.remove();
+        ChatRoomInputResize(chatInput);
+      }
 
-      const existing = ElementWrap(ids.bar);
-
-      if (existing) {
-        const hiddenChanged = existing.getAttribute('hidden') !== String(enabled);
-        existing.toggleAttribute('hidden', !enabled);
-        if (hiddenChanged) ChatRoomInputResize(chatInput);
-
+      if (existingToggle && !globalSettings.modEnabled) {
+        existingToggle.remove();
         return ret;
       }
+      if (existingBar && existingToggle) return ret;
+      if (!globalSettings.modEnabled) return ret;
 
       const toggleButton = ElementButton.Create(
         ids.toggleButton,
@@ -78,7 +83,7 @@ export class ComposeModule extends BaseModule {
           button: {
             classList: ['cats-compose-toggle', 'chat-room-button'],
             attributes: {
-              hidden: true,
+              hidden: collapseButton.getAttribute('aria-expanded') === 'false',
             }
           },
         },
@@ -86,8 +91,11 @@ export class ComposeModule extends BaseModule {
 
       chatRoomButtons.appendChild(toggleButton);
 
-      const bar = ComposeModule.createComposeBar();
-      chatRoomDiv.insertBefore(bar, chatRoomBottom);
+      if (!existingBar && enabled) {
+        const bar = ComposeModule.createComposeBar();
+        chatRoomDiv.insertBefore(bar, chatRoomBottom);
+        ChatRoomInputResize(chatInput);
+      }
 
       return ret;
     });
