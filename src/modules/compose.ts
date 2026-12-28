@@ -66,30 +66,32 @@ export class ComposeModule extends BaseModule {
       if (existingBar && existingToggle) return ret;
       if (!globalSettings.modEnabled) return ret;
 
-      const toggleButton = ElementButton.Create(
-        ids.toggleButton,
-        function () {
-          globalSettings.showComposeBar = this.getAttribute('aria-checked') === 'true';
-          modStorage.save();
-        },
-        {
-          image: `${PUBLIC_URL}/images/mod.svg`,
-          tooltip: getText('compose.toggleBtn'),
-          role: 'checkbox',
-          ariaChecked: globalSettings.showComposeBar === true,
-          noStyling: true,
-        },
-        {
-          button: {
-            classList: ['cats-compose-toggle', 'chat-room-button'],
-            attributes: {
-              hidden: collapseButton.getAttribute('aria-expanded') === 'false',
-            }
+      if (!existingToggle) {
+        const toggleButton = ElementButton.Create(
+          ids.toggleButton,
+          function () {
+            globalSettings.showComposeBar = this.getAttribute('aria-checked') === 'true';
+            modStorage.save();
           },
-        },
-      );
+          {
+            image: `${PUBLIC_URL}/images/mod.svg`,
+            tooltip: getText('compose.toggleBtn'),
+            role: 'checkbox',
+            ariaChecked: globalSettings.showComposeBar === true,
+            noStyling: true,
+          },
+          {
+            button: {
+              classList: ['cats-compose-toggle', 'chat-room-button'],
+              attributes: {
+                hidden: collapseButton.getAttribute('aria-expanded') === 'false',
+              }
+            },
+          },
+        );
 
-      chatRoomButtons.appendChild(toggleButton);
+        chatRoomButtons.appendChild(toggleButton);
+      }
 
       if (!existingBar && enabled) {
         const bar = ComposeModule.createComposeBar();
