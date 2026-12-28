@@ -2750,29 +2750,31 @@ ${res.status} ${res.statusText}`
         }
         if (existingBar && existingToggle) return ret;
         if (!globalSettings.modEnabled) return ret;
-        const toggleButton = ElementButton.Create(
-          ids.toggleButton,
-          function() {
-            globalSettings.showComposeBar = this.getAttribute("aria-checked") === "true";
-            p.save();
-          },
-          {
-            image: `${"https://protokink.github.io/CATS/public"}/images/mod.svg`,
-            tooltip: g("compose.toggleBtn"),
-            role: "checkbox",
-            ariaChecked: globalSettings.showComposeBar === true,
-            noStyling: true
-          },
-          {
-            button: {
-              classList: ["cats-compose-toggle", "chat-room-button"],
-              attributes: {
-                hidden: collapseButton.getAttribute("aria-expanded") === "false"
+        if (!existingToggle) {
+          const toggleButton = ElementButton.Create(
+            ids.toggleButton,
+            function() {
+              globalSettings.showComposeBar = this.getAttribute("aria-checked") === "true";
+              p.save();
+            },
+            {
+              image: `${"https://protokink.github.io/CATS/public"}/images/mod.svg`,
+              tooltip: g("compose.toggleBtn"),
+              role: "checkbox",
+              ariaChecked: globalSettings.showComposeBar === true,
+              noStyling: true
+            },
+            {
+              button: {
+                classList: ["cats-compose-toggle", "chat-room-button"],
+                attributes: {
+                  hidden: collapseButton.getAttribute("aria-expanded") === "false"
+                }
               }
             }
-          }
-        );
-        chatRoomButtons.appendChild(toggleButton);
+          );
+          chatRoomButtons.appendChild(toggleButton);
+        }
         if (!existingBar && enabled) {
           const bar = _ComposeModule.createComposeBar();
           chatRoomDiv.insertBefore(bar, chatRoomBottom);
